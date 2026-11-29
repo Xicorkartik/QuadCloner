@@ -100,23 +100,17 @@ class MainActivity : AppCompatActivity() {
 
     private fun launchSingle(userId: Int) {
         val pkg = selectedPackage() ?: return
-        val core = BlackBoxCore.get()
-        if (!core.isInstalled(pkg, userId)) {
-            updateStatus("Slot ${userId + 1} not installed yet.")
+        if (!BlackBoxCore.get().isInstalled(pkg, userId)) {
+            updateStatus("Tap Step 1 first.")
             return
         }
-        core.launchApk(pkg, userId)
+        BlackBoxCore.get().launchApk(pkg, userId)
     }
 
     private fun launchQuadGrid(packageName: String) {
-        val core = BlackBoxCore.get()
         updateStatus("Launching all 4 clones...")
-        for (userId in 0..3) {
-            mainHandler.postDelayed({
-                if (core.isInstalled(packageName, userId)) {
-                    core.launchApk(packageName, userId)
-                }
-            }, userId * 800L)
+        for (i in 0..3) {
+            mainHandler.postDelayed({ BlackBoxCore.get().launchApk(packageName, i) }, i * 800L)
         }
     }
 
