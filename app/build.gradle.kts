@@ -10,7 +10,7 @@ android {
     defaultConfig {
         applicationId = "com.quadcloner.app"
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 28
         versionCode = 1
         versionName = "1.0"
 
@@ -40,5 +40,7 @@ dependencies {
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
 
     // Compiled NewBlackbox virtual engine (.aar) placed here by GitHub Actions
-    implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.aar"))))
+    implementation("org.lsposed.hiddenapibypass:hiddenapibypass:4.3")
+    implementation("com.google.code.gson:gson:2.10.1")
+    implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.aar", "*.jar"))))
 }

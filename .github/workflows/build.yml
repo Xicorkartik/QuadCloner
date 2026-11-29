@@ -32,7 +32,7 @@ jobs:
           chmod +x gradlew
           ./gradlew :Bcore:assembleRelease
           mkdir -p "${{ github.workspace }}/app/libs"
-          cp Bcore/build/outputs/aar/*-release.aar "${{ github.workspace }}/app/libs/blackbox-core.aar"
+          find . -path "*/build/outputs/aar/*-release.aar" -exec cp {} "${{ github.workspace }}/app/libs/" \;
 
       - name: Build QuadCloner APK
         run: |
