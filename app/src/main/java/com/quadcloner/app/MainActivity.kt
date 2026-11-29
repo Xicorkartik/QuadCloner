@@ -100,58 +100,23 @@ class MainActivity : AppCompatActivity() {
 
     private fun launchSingle(userId: Int) {
         val pkg = selectedPackage() ?: return
-        val intent = BlackBoxCore.get().getLaunchIntentForPackage(pkg, userId)
-        if (intent == null) {
-            updateStatus("Slot ${userId + 1} not installed yet. Tap Step 1 first.")
+        val core = BlackBoxCore.get()
+        if (!core.isInstalled(pkg, userId)) {
+            updateStatus("Slot ${userId + 1} not installed yet.")
             return
         }
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
-        startActivity(intent)
+        core.launchApk(pkg, userId)
     }
 
     private fun launchQuadGrid(packageName: String) {
-        val (screenW, screenH) = getScreenDimensions()
-        val halfW = screenW / 2
-        val halfH = screenH / 2
-
-        val quadrants = listOf(
-            Rect(0, 0, halfW, halfH),
-            Rect(halfW, 0, screenW, halfH),
-            Rect(0, halfH, halfW, screenH),
-            Rect(halfW, halfH, screenW, screenH)
-        )
-
-        updateStatus("Launching 4 instances in 2x2 Freeform Grid...")
-
-        quadrants.forEachIndexed { userId, bounds ->
+        val core = BlackBoxCore.get()
+        updateStatus("Launching all 4 clones...")
+        for (userId in 0..3) {
             mainHandler.postDelayed({
-                val launchIntent = BlackBoxCore.get()
-                    .getLaunchIntentForPackage(packageName, userId) ?: return@postDelayed
-
-                launchIntent.addFlags(
-                    Intent.FLAG_ACTIVITY_NEW_TASK or
-                    Intent.FLAG_ACTIVITY_MULTIPLE_TASK or
-                    Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT
-                )
-
-                val options = ActivityOptions.makeBasic().apply {
-                    setLaunchBounds(bounds)
+                if (core.isInstalled(packageName, userId)) {
+                    core.launchApk(packageName, userId)
                 }
-                startActivity(launchIntent, options.toBundle())
-            }, userId * 400L)
-        }
-    }
-
-    private fun getScreenDimensions(): Pair<Int, Int> {
-        val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val b = wm.currentWindowMetrics.bounds
-            Pair(b.width(), b.height())
-        } else {
-            val m = DisplayMetrics()
-            @Suppress("DEPRECATION")
-            wm.defaultDisplay.getRealMetrics(m)
-            Pair(m.widthPixels, m.heightPixels)
+            }, userId * 800L)
         }
     }
 

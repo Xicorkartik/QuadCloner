@@ -14,7 +14,6 @@ class QuadClonerApp : Application() {
 
             override fun isHideRoot(): Boolean = true
 
-            override fun isHideXposed(): Boolean = true
 
             override fun isEnableDaemonService(): Boolean = true
         })
